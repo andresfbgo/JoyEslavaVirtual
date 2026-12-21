@@ -130,3 +130,30 @@ story.mountButtons(document.querySelector('#story'),
 radio.setSession(session); conversion.update({ session, zone });
 </script>
 ```
+
+## Backend multijugador (Supabase Realtime + Postgres)
+
+Decisión y despliegue en `../backend/README.md`; SQL en
+`../backend/001_schema.sql` y `../backend/002_rls_security.sql`.
+
+```js
+import { MultiplayerSync } from './services/multiplayerSync.js';
+
+const sync = new MultiplayerSync({
+  supabaseUrl: 'https://TU-PROYECTO.supabase.co',   // pública
+  supabaseAnonKey: 'TU_ANON_KEY_PUBLICA',           // pública; RLS protege
+  sessionSlug: 'bellaqueo',
+});
+sync.addEventListener('presence', (e) => renderAvatars(e.detail.rows));
+sync.addEventListener('status', (e) => setHud(e.detail.status));
+await sync.subscribe();
+await sync.join({ handle: '@tuusuario', zone: 'pista', appearance, dance: 0 });
+await sync.move('reservado');            // optimista, con rollback
+const hits = await sync.search('mar');   // autocompletado por @
+addEventListener('pagehide', () => sync.close());
+```
+
+Sin configuración o sin red, `MultiplayerSync` entra en fallback local con
+la multitud semilla de `../scripts/seedCrowd.js` (80 avatares) y la escena
+no se rompe. La `service_role` key solo se usa en servidor para sembrar:
+`node scripts/seedCrowd.js --insert --session=bellaqueo`.

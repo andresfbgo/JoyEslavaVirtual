@@ -7,3 +7,11 @@
 - Prototipo creado en Muse (`joy-eslava-virtual`): @, editor de avatar, pista/reservado/palco, sala con 40 avatares de ejemplo con @, buscador, sesiones y Radio Joy Spotify. Flujo verificado en móvil.
 - En curso: sala 3D low-poly real con Three.js y avatares 3D facetados bailando.
 - Repo local serio preparado (README, plan técnico, SECURITY, .gitignore) listo para subir cuando Andres cree **JoyEslavaVirtual** en GitHub; la integración no puede crear repos (403).
+
+## 2026-12-21 — Backend multijugador
+
+- Elegido Supabase Realtime + Postgres (justificación en `backend/README.md`).
+- `backend/001_schema.sql`: sessions/spots/avatars/public_presence, 750 sitios, índices por @.
+- `backend/002_rls_security.sql`: RLS, validación @, anti-spam, rate-limit, expiración, RPC atómicas.
+- `web/services/multiplayerSync.js`: reconexión, movimiento optimista, buscador, fallback local.
+- `scripts/seedCrowd.js`: 80 avatares semilla (52 pista frente a DJ, 16 reservado, 12 palco).
