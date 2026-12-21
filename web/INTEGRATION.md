@@ -104,3 +104,29 @@ Graba la pantalla en vertical y ya tienes el Reel.
 Joy Eslava, nunca «EnJoy Eslava» en piezas propias. Cero precios de
 entradas/mesas. No inventar horarios ni edades. Sesiones: Cocoteo FM,
 BellaqueoLab, Latido Latino y La Beata.
+
+## Viralidad, audio y conversión
+
+| Archivo | Qué hace |
+|---|---|
+| `components/StoryCardGenerator.js` | Story 1080x1920 desde el render Three.js, descarga y Web Share |
+| `components/RadioJoyPlayer.js` | Radio Joy 00:00–06:00 plegable, embeds finos Spotify por sesión |
+| `components/ConversionBar.js` | Entradas Fourvenues configurables + mesas WhatsApp 658 275 490 |
+| `css/viralidad.css` | Variables, animaciones finas y responsive móvil |
+
+```html
+<link rel="stylesheet" href="./css/viralidad.css">
+<div id="radio"></div><div id="conversion"></div><div id="story"></div>
+<script type="module">
+import { StoryCardGenerator } from './components/StoryCardGenerator.js';
+import { RadioJoyPlayer } from './components/RadioJoyPlayer.js';
+import { ConversionBar } from './components/ConversionBar.js';
+const radio = new RadioJoyPlayer(document.querySelector('#radio'), { session: 'BellaqueoLab' });
+const conversion = new ConversionBar(document.querySelector('#conversion'));
+const story = new StoryCardGenerator({ renderer });
+story.mountButtons(document.querySelector('#story'),
+  () => ({ username, zone, session }));
+// Al cambiar sesión/zona en la sala:
+radio.setSession(session); conversion.update({ session, zone });
+</script>
+```
