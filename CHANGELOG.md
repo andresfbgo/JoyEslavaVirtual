@@ -1,5 +1,8 @@
 # Changelog — Joy Eslava Virtual
 
+## 2026-12-21 (avatares 150 @ 60 fps)
+- AvatarFactory reescrito con InstancedMesh/batching: 6 peinados, 6 outfits, 4 gafas, 6 pieles, 5 bailes procedurales con fases aleatorias, etiquetas @ en atlas Canvas único con ordenación anti-solape y haz vertical dorado del usuario. 150 avatares ≈ 26 draw calls.
+- Nuevo editor de avatar (AvatarEditor + CSS): rotación táctil 360º, zoom contextual cara/cuerpo y botón «Aleatorio con estilo».
 ## 2026-12-21 03:20 CET
 
 - Idea de Andres: Joy Eslava virtual, entrar con tu @ de Instagram, avatar editable visible para todos, sitio en pista o reservado y radio 00:00–06:00 por si un día faltas.

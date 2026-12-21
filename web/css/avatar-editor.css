@@ -1,0 +1,41 @@
+/* Joy Eslava Virtual — editor de avatar (oscuro/dorado, móvil primero) */
+.joy-avatar-editor{
+  --jae-bg:#0b0910;--jae-panel:#151021;--jae-gold:#c9a24b;--jae-gold-soft:#e8c97a;
+  --jae-text:#f4ead2;--jae-muted:#a99f8a;--jae-radius:18px;
+  background:var(--jae-bg);color:var(--jae-text);border:1px solid rgba(201,162,75,.35);
+  border-radius:var(--jae-radius);padding:14px;font-family:system-ui,sans-serif;
+  max-width:520px;margin:0 auto;box-sizing:border-box}
+.joy-avatar-editor *{box-sizing:border-box}
+.jae-stage{position:relative;border-radius:14px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#2a1e3f 0%,#0b0910 70%)}
+.jae-canvas{display:block;width:100%;height:min(62vw,340px);cursor:grab}
+.jae-canvas:active{cursor:grabbing}
+.jae-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--jae-gold-soft);
+  background:rgba(8,8,14,.65);padding:5px 12px;border-radius:999px;pointer-events:none}
+.jae-controls{display:grid;gap:12px;margin-top:14px}
+.jae-group{display:grid;gap:7px}
+.jae-title{font-family:Georgia,'Times New Roman',serif;letter-spacing:.14em;
+  text-transform:uppercase;font-size:12px;color:var(--jae-gold-soft)}
+.jae-row{display:flex;flex-wrap:wrap;gap:8px}
+.jae-chip{appearance:none;border:1px solid rgba(201,162,75,.4);background:var(--jae-panel);
+  color:var(--jae-text);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px;
+  cursor:pointer;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.jae-chip:active{transform:scale(.96)}
+.jae-chip.is-active{border-color:var(--jae-gold-soft);background:rgba(201,162,75,.22);
+  box-shadow:0 0 0 1px var(--jae-gold-soft) inset}
+.jae-swatch{width:40px;height:40px;padding:0;border-radius:50%}
+.jae-swatch.is-active{box-shadow:0 0 0 2px var(--jae-bg),0 0 0 4px var(--jae-gold-soft)}
+.jae-random{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,var(--jae-gold-soft),var(--jae-gold));
+  color:#1c1405;font-weight:800;font-size:16px;letter-spacing:.02em;cursor:pointer;
+  transition:transform .15s ease,filter .15s ease}
+.jae-random:active{transform:scale(.98);filter:brightness(1.08)}
+@media (max-width:420px){
+  .joy-avatar-editor{padding:10px}
+  .jae-chip{padding:8px 11px;font-size:13px}
+  .jae-canvas{height:58vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .jae-chip,.jae-random{transition:none}
+}

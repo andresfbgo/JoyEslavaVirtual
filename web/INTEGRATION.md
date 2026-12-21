@@ -165,3 +165,26 @@ no se rompe. La `service_role` key solo se usa en servidor para sembrar:
 
 ## Motor viral: Director de Reels
 `components/ReelDirector.js`: `new ReelDirector({renderer, cameraDirector, onSession, findHandle})`; llamar `reelDirector.update(t)` cada frame. Activación `?reel=1` o tecla R, canvas bloqueado 1080x1920, 6 coreografías y grabación 10/15 s con captureStream+MediaRecorder. Story anti-CORS: captura en el mismo frame; si el canvas queda tainted, tarjeta sin captura.
+
+## Avatares instanciados 150 @ 60 fps + editor (2026-12-21)
+- `scene/AvatarFactory.js` reescrito: InstancedMesh por pieza/variante
+  (6 peinados, 6 outfits, 4 gafas, 6 pieles), 5 bailes procedurales con
+  fase/tempo aleatorios, etiquetas `@` en 1 atlas Canvas con shader
+  billboard y ordenación anti-solape, halo + haz vertical dorado del
+  usuario. 150 avatares ≈ 26 draw calls y 1 textura de etiquetas
+  (verificado con stub: 0,18 ms/frame de CPU en poses).
+- Uso: `const factory = new AvatarFactory(scene);` (añade su grupo solo;
+  ya NO se hace `scene.add(avatar.root)`, root solo guarda posición).
+  `factory.update(t, camera)` pasando la cámara ordena las etiquetas.
+  `factory.stats()` devuelve avatares/drawCalls para consola.
+- Editor: `components/AvatarEditor.js` + `css/avatar-editor.css`.
+  ```js
+  import { AvatarEditor } from './components/AvatarEditor.js';
+  const editor = new AvatarEditor(document.querySelector('#editor'), {
+    initial: { username: 'andresfbgo', isUser: true },
+    onChange: (opts) => me.setOptions(opts),
+  });
+  ```
+  Rotación táctil 360º, zoom a cara al editar pelo/gafas/piel, a cuerpo
+  al editar outfit, botón «Aleatorio con estilo» (`randomStylishOptions`
+  también exportado desde AvatarFactory para la multitud semilla).
