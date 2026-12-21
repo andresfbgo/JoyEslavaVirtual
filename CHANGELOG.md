@@ -1,5 +1,10 @@
 # Changelog — Joy Eslava Virtual
 
+## 2026-12-21 — Preparación producción
+- Supabase: migración 003 hardening, Edge Functions validate-handle/cleanup-presence y config.
+- Carga sintética 300 clientes, lazy loading Three/módulos con progreso, OG/Twitter.
+- BRIDGE_WEB_SERIA.md con snippet, botón flotante y UTM Reels→Fourvenues/WhatsApp.
+
 ## 2026-12-21 (avatares 150 @ 60 fps)
 - AvatarFactory reescrito con InstancedMesh/batching: 6 peinados, 6 outfits, 4 gafas, 6 pieles, 5 bailes procedurales con fases aleatorias, etiquetas @ en atlas Canvas único con ordenación anti-solape y haz vertical dorado del usuario. 150 avatares ≈ 26 draw calls.
 - Nuevo editor de avatar (AvatarEditor + CSS): rotación táctil 360º, zoom contextual cara/cuerpo y botón «Aleatorio con estilo».
@@ -21,3 +26,6 @@
 
 ## 2026-12-21 · Auditoría 20 cuellos
 - Rendimiento móvil, seguridad de enlaces/iframe/modal, memoria, red y accesibilidad corregidos en 4 bloques verificados. Ver docs/AUDITORIA-20-CUELLOS-21DIC.md
+
+## 2026-12-21 — Producción
+- vercel.json CSP Spotify/Supabase, CI GitHub, bundle manualChunks three/story, bridge-web-seria UTM, README arquitectura final. Build y unit en verde.

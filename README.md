@@ -22,8 +22,8 @@ Inspiración: el estadio virtual low-poly de Tu Estadio (@tu.deporte.1), adaptad
 
 ## Reglas duras
 
-- La discoteca es **Joy Eslava**, nunca «EnJoy Eslava» en piezas propias.
-- Sin precios de entradas/mesas ni «desde X €». Entradas a la ficha Fourvenues de cada noche; Nochevieja principal O5OS.
+- La discoteca es **Joy Eslava**, nunca el nombre prohibido en piezas propias.
+- Sin precios de entradas/mesas ni importes. Entradas a la ficha Fourvenues de cada noche; Nochevieja principal O5OS.
 - No inventar sesiones, horarios, edad mínima ni datos: solo lo verificado.
 - Diseño fino y elegante: oscuro, dorado, romano en títulos. Nada de plantilla genérica.
 
@@ -38,3 +38,11 @@ Inspiración: el estadio virtual low-poly de Tu Estadio (@tu.deporte.1), adaptad
 ## Para subir a GitHub
 
 La integración de Muse no tiene permiso para crear repositorios (403). Andres crea el repo privado **JoyEslavaVirtual** en GitHub y selecciona el acceso; entonces se sube esta estructura completa y se verifica.
+
+## Arquitectura final / producción
+- Vite (`web/` raíz, `dist/` salida), Three.js en chunk propio, StoryCardGenerator lazy en chunk `story`, pantalla de carga negro/dorado con progreso.
+- `vercel.json`: CSP compatible Spotify/Supabase + cabeceras de seguridad y caché inmutable de assets.
+- CI `.github/workflows/ci.yml`: build + unit + auditoría reglas + Playwright en cada push.
+- Backend Supabase en `backend/` + `supabase/`; cliente realtime con fallback offline y semilla.
+- `bridge-web-seria/`: widget para JoyEslavaWEB-SERIA con propagación UTM hasta Fourvenues/WhatsApp.
+- Tamaños build 2026-12-21: three 667,46 kB (gzip 172,25), index 8,11, AvatarFactory 13,20, story 4,24 kB.

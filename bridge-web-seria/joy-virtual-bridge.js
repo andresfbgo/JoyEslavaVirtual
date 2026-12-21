@@ -1,0 +1,1 @@
+(()=>{const a=document.getElementById('joy-virtual-link');if(!a)return;const q=new URLSearchParams(location.search);const u=new URL(a.href);for(const k of['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ref'])if(q.get(k))u.searchParams.set(k,q.get(k));a.href=u.toString();})();
