@@ -27,8 +27,11 @@ export class StoryCardGenerator {
     try {
       const src = this.renderer?.domElement;
       if (!src) return null;
-      this.renderer.render?.(this.renderer._joyScene, this.renderer._joyCamera);
-      const url = src.toDataURL('image/png');
+      // Sin preserveDrawingBuffer hay que capturar en el mismo frame del render.
+      if (this.renderer._joyScene && this.renderer._joyCamera) this.renderer.render(this.renderer._joyScene, this.renderer._joyCamera);
+      let url;
+      try { url = src.toDataURL('image/png'); }
+      catch (e) { if (e?.name === 'SecurityError') { console.warn('[StoryCardGenerator] canvas tainted por CORS: tarjeta sin captura'); return null; } throw e; }
       return await this._loadImage(url);
     } catch (error) {
       console.error('[StoryCardGenerator] captureScene', error);

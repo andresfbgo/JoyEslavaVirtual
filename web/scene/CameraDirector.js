@@ -25,17 +25,19 @@ export class CameraDirector {
     this.reel = new URLSearchParams(location.search).get('reel') === '1';
     this.reelStart = performance.now() / 1000;
     if (this.reel) document.body.classList.add('reel-mode');
+    this._abort = new AbortController();
     this.#bindGestures();
   }
   /** Enlaza arrastre (1 dedo), pinch (2 dedos) y rueda. */
   #bindGestures() {
+    const sig = { signal: this._abort.signal };
     const pointers = new Map();
     let lastPinch = 0;
     this.dom.style.touchAction = 'none';
     this.dom.addEventListener('pointerdown', e => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.dom.setPointerCapture?.(e.pointerId);
-    });
+    }, sig);
     this.dom.addEventListener('pointermove', e => {
       const prev = pointers.get(e.pointerId);
       if (!prev) return;
@@ -49,14 +51,14 @@ export class CameraDirector {
         if (lastPinch) this.goalRadius = clamp(this.goalRadius * (lastPinch / d), 9, 42);
         lastPinch = d;
       }
-    });
+    }, sig);
     const end = e => { pointers.delete(e.pointerId); if (pointers.size < 2) lastPinch = 0; };
-    this.dom.addEventListener('pointerup', end);
-    this.dom.addEventListener('pointercancel', end);
+    this.dom.addEventListener('pointerup', end, sig);
+    this.dom.addEventListener('pointercancel', end, sig);
     this.dom.addEventListener('wheel', e => {
       e.preventDefault();
       this.goalRadius = clamp(this.goalRadius + Math.sign(e.deltaY) * 2.2, 9, 42);
-    }, { passive: false });
+    }, { passive: false, signal: this._abort.signal });
   }
   /**
    * Vuela hasta un avatar u objeto (zoom al buscar un @).
@@ -133,5 +135,7 @@ export class CameraDirector {
       this.target.z + this.radius * sp * Math.cos(this.theta));
     this.camera.lookAt(this.target);
   }
+  /** Quita listeners y clase reel-mode. */
+  dispose(){try{this._abort.abort();document.body.classList.remove('reel-mode');}catch(e){console.error('[CameraDirector] dispose',e);}}
 }
 export default CameraDirector;

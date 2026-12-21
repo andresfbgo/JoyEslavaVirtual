@@ -140,8 +140,17 @@ export class TheatreGeometry {
   }
   /** @param {number} t Tiempo acumulado en segundos. */
   update(t) { if (this.mirrorBall) this.mirrorBall.rotation.y = t * 0.35; }
+  /** Libera geometrías/materiales/texturas propios; BOX/CYL y MAT compartidos se conservan para reutilizar la escena. */
   dispose() {
-    this.group.traverse(o => { if (o.geometry && o.geometry !== BOX && o.geometry !== CYL) o.geometry.dispose(); });
+    try {
+      this.group.traverse(o => {
+        if (o.geometry && o.geometry !== BOX && o.geometry !== CYL) o.geometry.dispose();
+        const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+        mats.forEach(m => { if (!Object.values(MAT).includes(m)) { m.map?.dispose?.(); m.dispose?.(); } });
+        if (o.isInstancedMesh) o.dispose?.();
+      });
+      this.group.removeFromParent(); this.group.clear();
+    } catch (e) { console.error('[TheatreGeometry] dispose', e); }
   }
 }
 export default TheatreGeometry;

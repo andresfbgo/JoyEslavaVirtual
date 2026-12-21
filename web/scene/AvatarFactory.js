@@ -21,6 +21,9 @@ const GEO = {
   halo: new THREE.TorusGeometry(0.75, 0.05, 6, 28),
 };
 
+const GLASSES_MAT = lam(0x0a0a0a);
+/** Libera materiales/texturas propios de un avatar (geometrías GEO compartidas: no). */
+export function disposeAvatar(avatar){try{avatar?.root?.traverse(o=>{if(o.isSprite){o.material?.map?.dispose();o.material?.dispose();}else if(o.material&&o.material!==GLASSES_MAT){o.material.map?.dispose?.();o.material.dispose?.();}});}catch(e){console.error('[AvatarFactory] dispose',e);}}
 function labelSprite(username, isUser) {
   const c = document.createElement('canvas'); c.width = 384; c.height = 80;
   const g = c.getContext('2d');
@@ -81,7 +84,7 @@ export class AvatarFactory {
         tail.rotation.x = 0.35; hair.add(tail);
       }
     }
-    const glasses = new THREE.Mesh(GEO.glasses, lam(0x0a0a0a));
+    const glasses = new THREE.Mesh(GEO.glasses, GLASSES_MAT);
     glasses.position.set(0, 2.12, 0.3); glasses.visible = !!o.glasses;
     body.add(legL, legR, torso, head, armL, armR, hair, glasses);
     let halo = null;
@@ -98,7 +101,7 @@ export class AvatarFactory {
       setOptions(next) { // reconstruye solo lo editable, conserva posición
         const pos = root.position.clone(), ry = root.rotation.y;
         const fresh = new AvatarFactory().create({ ...o, ...next, isUser: o.isUser });
-        root.clear(); root.add(...fresh.root.children);
+        disposeAvatar(avatar); root.clear(); root.add(...fresh.root.children);
         root.position.copy(pos); root.rotation.y = ry;
         Object.assign(avatar, { body: fresh.body, label: fresh.label, halo: fresh.halo, joints: fresh.joints, options: fresh.options });
       },
@@ -138,6 +141,8 @@ export class AvatarFactory {
    * @param {string} username Nombre con o sin @.
    * @returns {object|null} Avatar encontrado o null.
    */
+  /** Libera todos los avatares y vacía la lista. */
+  dispose(){this.avatars.forEach(disposeAvatar);this.avatars.length=0;}
   find(username) {
     if (!username) return null;
     const q = String(username).replace(/^@/, '').toLowerCase();

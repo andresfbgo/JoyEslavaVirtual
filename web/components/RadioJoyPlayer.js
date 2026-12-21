@@ -109,6 +109,8 @@ export class RadioJoyPlayer {
       const iframe = document.createElement('iframe');
       iframe.src = `https://open.spotify.com/embed/track/${track.spotifyId}?utm_source=generator&theme=0`;
       iframe.width = '100%'; iframe.height = '152'; iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      // iOS/IG WebView: el embed solo suena tras toque del usuario; nunca autoplay al cargar.
       iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
       iframe.title = `${track.title} — ${track.artist} en Spotify`;
       this.frameWrap.replaceChildren(iframe);
@@ -117,7 +119,7 @@ export class RadioJoyPlayer {
 
   /** @returns {void} */
   destroy() {
-    try { this.container.innerHTML = ''; }
+    try { this.frameWrap?.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; f.remove(); }); this.container.innerHTML = ''; }
     catch (error) { console.error('[RadioJoyPlayer] destroy', error); }
   }
 }

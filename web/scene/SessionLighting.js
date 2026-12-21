@@ -133,6 +133,9 @@ export class SessionLighting {
     this.beams.forEach(b => { b.geometry.dispose(); b.material.dispose(); });
     this.ring.geometry.dispose(); this.ring.material.dispose();
     this.confetti.geometry.dispose(); this.confetti.material.dispose();
+    this.beams.forEach(b => { const sp=b.userData.spot; if(sp){sp.target?.removeFromParent();sp.removeFromParent();sp.dispose?.();} b.removeFromParent(); });
+    [this.ambient,this.key,this.ring,this.confetti].forEach(o=>o?.removeFromParent());
+    if (this.scene) this.scene.fog = null;
   }
 }
 export default SessionLighting;
