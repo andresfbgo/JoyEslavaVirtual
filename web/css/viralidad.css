@@ -59,3 +59,9 @@
 @media (prefers-reduced-motion:reduce){
   .joy-radio,.joy-radio__body,.joy-conversion__btn,.joy-modal,.joy-modal__card{transition:none;animation:none}
 }
+.joy-reel-director{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:60;background:rgba(10,8,5,.92);color:#f4e7c8;border:1px solid #c9a45c;border-radius:14px;padding:14px;font-family:system-ui,sans-serif}
+.joy-reel-director h2{font-family:Cinzel,"Times New Roman",serif;letter-spacing:.08em;margin:0 0 10px;font-size:18px}
+.joy-reel-director label{display:block;margin:8px 0;font-size:14px}
+.joy-reel-director select,.joy-reel-director input{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid rgba(201,164,92,.6);background:#171208;color:#f4e7c8}
+.joy-reel-director button{margin:6px 6px 0 0;padding:11px 14px;border-radius:999px;border:1px solid #c9a45c;background:#241a0c;color:#e8cf9a;font-weight:600}
+body.reel-mode .joy-hud,body.reel-mode .joy-conversion{opacity:0;pointer-events:none}

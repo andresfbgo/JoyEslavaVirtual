@@ -162,3 +162,6 @@ no se rompe. La `service_role` key solo se usa en servidor para sembrar:
 - `scene/shaders/ledWallShader.js`: `theatre.ledWall.material = createLedWallMaterial('bellaqueo')`; en el loop `updateLedWall(mat, t, bpm)`; al cambiar sesión `setLedSession(mat, session)`.
 - `scene/shaders/lightBeamShader.js`: `createMovingBeam(new THREE.Vector3(-6,9.5,-8), session)` ×4, `updateBeams(beams, t)`, `setBeamSession(beams, session)`; reflejo `createFloorReflection(session)` + `updateFloorReflection(mesh, t)`; liberar con `disposeBeams([...beams, reflection])`.
 - TheatreGeometry premium: capiteles, molduras, escaleras laterales, balaustres instanciados, cubiteras con hielo y cordones de terciopelo en reservados; `theatre.ledWall` es el plano de pantalla.
+
+## Motor viral: Director de Reels
+`components/ReelDirector.js`: `new ReelDirector({renderer, cameraDirector, onSession, findHandle})`; llamar `reelDirector.update(t)` cada frame. Activación `?reel=1` o tecla R, canvas bloqueado 1080x1920, 6 coreografías y grabación 10/15 s con captureStream+MediaRecorder. Story anti-CORS: captura en el mismo frame; si el canvas queda tainted, tarjeta sin captura.
