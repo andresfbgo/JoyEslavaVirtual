@@ -4,6 +4,7 @@
  * Sin sombras dinámicas: pensado para 60 fps en WebView móvil.
  */
 import * as THREE from 'three';
+import { createMovingBeam, createFloorReflection, updateBeams, updateFloorReflection, disposeBeams, BEAM_SESSIONS } from './shaders/lightBeamShader.js';
 
 /** Paletas por sesión verificada de Joy Eslava. */
 export const SESSIONS = {
@@ -18,11 +19,13 @@ export class SessionLighting {
    * @param {THREE.Scene} scene Escena destino.
    * @throws {Error} Si no se pasa una escena válida.
    */
-  constructor(scene) {
+  constructor(scene, session = 'bellaqueo') {
+    if (!BEAM_SESSIONS[session]) throw new Error(`SessionLighting: sesión desconocida "${session}"`);
+    this.sessionKey = session;
     if (!scene || typeof scene.add !== 'function') throw new Error('SessionLighting: escena no válida');
     this.scene = scene;
-    this.current = SESSIONS.cocoteo;
-    this.target = SESSIONS.cocoteo;
+    this.current = SESSIONS[session];
+    this.target = SESSIONS[session];
     this.blend = 1;
     scene.fog = new THREE.FogExp2(this.current.fog, 0.012);
     this.ambient = new THREE.AmbientLight(this.current.ambient, 0.85);
@@ -30,24 +33,20 @@ export class SessionLighting {
     this.key.position.set(6, 14, 8);
     scene.add(this.ambient, this.key);
     this.beams = [];
-    const beamGeo = new THREE.ConeGeometry(2.6, 15, 12, 1, true);
     for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: i % 2 ? this.current.beamB : this.current.beamA,
-        transparent: true, opacity: 0.13, depthWrite: false,
-        blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      });
-      const beam = new THREE.Mesh(beamGeo, mat);
-      beam.position.set(-9 + i * 6, 10.5, -10);
+      const origin = new THREE.Vector3(-9 + i * 6, 10.5, -10);
+      const beam = createMovingBeam(origin, session, 15);
       beam.rotation.x = 0.5;
       scene.add(beam);
       this.beams.push(beam);
-      const spot = new THREE.SpotLight(mat.color, 55, 42, 0.42, 0.65, 1.4);
-      spot.position.copy(beam.position);
+      const spot = new THREE.SpotLight(i % 2 ? this.current.beamB : this.current.beamA, 55, 42, 0.42, 0.65, 1.4);
+      spot.position.copy(origin);
       spot.target.position.set(0, 0, 3);
       scene.add(spot, spot.target);
       beam.userData.spot = spot;
     }
+    this.floorReflection = createFloorReflection(session);
+    scene.add(this.floorReflection);
     this.ring = new THREE.Mesh(
       new THREE.TorusGeometry(12.4, 0.09, 6, 72),
       new THREE.MeshBasicMaterial({ color: this.current.ring }));
@@ -79,6 +78,7 @@ export class SessionLighting {
   setSession(key) {
     const next = SESSIONS[key];
     if (!next) throw new Error(`SessionLighting: sesión desconocida "${key}"`);
+    this.sessionKey = key;
     this.current = this.#snapshot();
     this.target = next;
     this.blend = 0;
@@ -89,7 +89,7 @@ export class SessionLighting {
     return {
       name: this.target.name, intensity: this.target.intensity,
       fog: this.scene.fog.color.getHex(), ambient: this.ambient.color.getHex(),
-      beamA: this.beams[0].material.color.getHex(), beamB: this.beams[1].material.color.getHex(),
+      beamA: this.beams[0].userData.material.uniforms.uColor.value.getHex(), beamB: this.beams[1].userData.material.uniforms.uColor.value.getHex(),
       ring: this.ring.material.color.getHex(),
     };
   }
@@ -109,16 +109,17 @@ export class SessionLighting {
       mix(this.current.ring, this.target.ring, this.ring.material.color);
       this.beams.forEach((beam, i) => {
         mix(i % 2 ? this.current.beamB : this.current.beamA,
-            i % 2 ? this.target.beamB : this.target.beamA, beam.material.color);
-        beam.userData.spot.color.copy(beam.material.color);
+            i % 2 ? this.target.beamB : this.target.beamA, beam.userData.material.uniforms.uColor.value);
+        beam.userData.spot.color.copy(beam.userData.material.uniforms.uColor.value);
       });
+      mix(this.current.beamA, this.target.beamA, this.floorReflection.material.uniforms.uColor.value);
     }
+    updateBeams(this.beams, t, 0.7);
+    updateFloorReflection(this.floorReflection, t);
     this.beams.forEach((beam, i) => {
       const sway = Math.sin(t * 0.7 + i * 1.7);
-      beam.rotation.z = sway * 0.55;
-      beam.rotation.x = 0.5 + Math.cos(t * 0.55 + i) * 0.28;
       beam.userData.spot.target.position.set(sway * 8, 0, 2 + Math.cos(t * 0.5 + i * 2) * 5);
-      beam.material.opacity = 0.10 + Math.abs(Math.sin(t * 2.2 + i)) * 0.07;
+      beam.userData.material.uniforms.uIntensity.value = 0.45 + Math.abs(Math.sin(t * 2.2 + i)) * 0.25;
     });
     const pos = this.confettiPos;
     for (let i = 0; i < pos.length; i += 3) {
@@ -130,11 +131,11 @@ export class SessionLighting {
   }
   /** Libera geometrías y materiales creados por el módulo. */
   dispose() {
-    this.beams.forEach(b => { b.geometry.dispose(); b.material.dispose(); });
+    disposeBeams([...this.beams, this.floorReflection]);
     this.ring.geometry.dispose(); this.ring.material.dispose();
     this.confetti.geometry.dispose(); this.confetti.material.dispose();
     this.beams.forEach(b => { const sp=b.userData.spot; if(sp){sp.target?.removeFromParent();sp.removeFromParent();sp.dispose?.();} b.removeFromParent(); });
-    [this.ambient,this.key,this.ring,this.confetti].forEach(o=>o?.removeFromParent());
+    [this.ambient,this.key,this.ring,this.confetti,this.floorReflection].forEach(o=>o?.removeFromParent());
     if (this.scene) this.scene.fog = null;
   }
 }

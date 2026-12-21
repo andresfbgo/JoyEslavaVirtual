@@ -2,6 +2,7 @@
 // Optimizado móvil: geometrías compartidas, materiales compartidos,
 // InstancedMesh para columnas/luces, sin sombras dinámicas.
 import * as THREE from 'three';
+import { createLedWallMaterial, LED_SESSIONS, updateLedWall } from './shaders/ledWallShader.js';
 
 const MAT = {
   black: new THREE.MeshLambertMaterial({ color: 0x0b0b10 }),
@@ -40,7 +41,11 @@ function textSprite(text, w = 12, h = 1.6, fg = '#e8c97a') {
 
 /** Teatro oval de Joy Eslava: pista, escenario, DJ, palcos y reservados. */
 export class TheatreGeometry {
-  constructor() {
+  constructor(session = 'bellaqueo') {
+    if (!LED_SESSIONS[session]) throw new Error(`TheatreGeometry: sesión desconocida "${session}"`);
+    this.session = session;
+    this.ledMaterial = createLedWallMaterial(session);
+    this._ledFrom = null; this._ledTo = null; this._ledBlend = 1;
     this.group = new THREE.Group();
     this.group.name = 'JoyEslavaTheatre';
     this.reservadoSpots = [];
@@ -83,7 +88,7 @@ export class TheatreGeometry {
     arch.position.set(0, 1.2, -13.6); g.add(arch);
     g.add(box(MAT.screen, 13, 5.4, 0.3, 0, 5.2, -14.2));
     // Pantalla LED: plano listo para ledWallShader (sustituir material).
-    this.ledWall = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 5.1), MAT.screen);
+    this.ledWall = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 5.1), this.ledMaterial);
     this.ledWall.position.set(0, 5.2, -14.0); this.ledWall.name = 'ledWall'; g.add(this.ledWall);
     const sign = textSprite('JOY  ESLAVA', 12, 1.7); sign.position.set(0, 8.6, -13.8); g.add(sign);
     g.add(box(MAT.black, 5.4, 1.5, 2.2, 0, 1.85, -11.2));           // cabina
@@ -189,8 +194,28 @@ export class TheatreGeometry {
       : zone === 'reservado' ? this.reservadoSpots : this.pistaSpots;
     return list[Math.abs(index) % list.length].clone();
   }
-  /** @param {number} t Tiempo acumulado en segundos. */
-  update(t) { if (this.mirrorBall) this.mirrorBall.rotation.y = t * 0.35; }
+  /** Cambia sesión LED con transición suave de color/velocidad. @param {string} session */
+  setSession(session) {
+    const cfg = LED_SESSIONS[session];
+    if (!cfg) throw new Error(`TheatreGeometry: sesión desconocida "${session}"`);
+    const u = this.ledMaterial.uniforms;
+    this._ledFrom = { a: u.uA.value.clone(), b: u.uB.value.clone(), speed: u.uSpeed.value, pattern: u.uPattern.value };
+    this._ledTo = cfg; this._ledBlend = 0; this.session = session;
+  }
+  /** @param {number} t Segundos acumulados. @param {number} [dt] Delta. */
+  update(t, dt = 0.016) {
+    if (this.mirrorBall) this.mirrorBall.rotation.y = t * 0.35;
+    if (this._ledBlend < 1 && this._ledFrom && this._ledTo) {
+      this._ledBlend = Math.min(1, this._ledBlend + Math.min(dt, 0.05) / 1.6);
+      const k = this._ledBlend * this._ledBlend * (3 - 2 * this._ledBlend);
+      const u = this.ledMaterial.uniforms;
+      u.uA.value.copy(this._ledFrom.a).lerp(this._ledTo.a, k);
+      u.uB.value.copy(this._ledFrom.b).lerp(this._ledTo.b, k);
+      u.uSpeed.value = this._ledFrom.speed + (this._ledTo.speed - this._ledFrom.speed) * k;
+      if (this._ledBlend >= 0.5) u.uPattern.value = this._ledTo.pattern;
+    }
+    updateLedWall(this.ledMaterial, t);
+  }
   /** Libera geometrías/materiales/texturas propios; BOX/CYL y MAT compartidos se conservan para reutilizar la escena. */
   dispose() {
     try {
