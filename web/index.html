@@ -2,6 +2,10 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Joy Eslava Virtual</title>
+<meta name="description" content="Entra con tu @, crea tu avatar y elige pista, reservado o palco en Joy Eslava Virtual.">
+<meta property="og:title" content="Joy Eslava Virtual"><meta property="og:description" content="Tu avatar con tu @ en la pista de Joy Eslava, C/ Arenal 11, Madrid.">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Entra con tu Instagram, crea tu avatar y elige tu sitio en Joy Eslava Virtual.">
 <meta name="theme-color" content="#07060a"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website"><meta property="og:title" content="Joy Eslava Virtual">
@@ -12,7 +16,7 @@
 <meta name="twitter:title" content="Joy Eslava Virtual"><meta name="twitter:description" content="Tu @ en la pista, tu avatar y tu sitio en Joy Eslava.">
 <meta name="twitter:image" content="https://joyeslavavirtual.example/assets/og-cover.svg">
 <link rel="canonical" href="https://joyeslavavirtual.example/"><link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="stylesheet" href="./css/viralidad.css"><link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/viralidad.css"><link rel="stylesheet" href="./css/base.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head><body>
 <div id="joy-loading" role="status" aria-live="polite"><div class="joy-loading__card"><strong>JOY ESLAVA</strong><span>VIRTUAL</span><div class="joy-loading__bar"><i id="joy-loading-fill"></i></div><small id="joy-loading-text">Abriendo la sala… 0%</small></div></div>
@@ -33,8 +37,8 @@
 <label><input type="radio" name="zone" value="palco"> Palco</label></fieldset>
 <button id="enter" data-testid="enter" type="button">Entrar en la sala</button>
 <p id="status" data-testid="status" role="status">Elige tu sitio y entra.</p>
-<div class="search"><input id="search" data-testid="search" placeholder="Buscar @usuario" aria-label="Buscar usuario" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" enterkeyhint="search"><button id="searchBtn" data-testid="search-btn" type="button">Buscar</button></div>
-</section>
+<div class="hud-row"><button id="shareStory" data-testid="share-story" type="button">Compartir Story</button></div><div class="search"><input id="search" data-testid="search" placeholder="Buscar @usuario" aria-label="Buscar usuario" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" enterkeyhint="search"><button id="searchBtn" data-testid="search-btn" type="button">Buscar</button></div>
+<ul id="searchResults" class="search-results" aria-label="Sugerencias"></ul></section>
 <nav class="sessions" aria-label="Sesiones">
 <button type="button" data-session="cocoteo" data-name="Cocoteo FM">Cocoteo FM</button>
 <button type="button" data-session="bellaqueo" data-name="BellaqueoLab">BellaqueoLab</button>
