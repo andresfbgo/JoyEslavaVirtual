@@ -157,3 +157,8 @@ Sin configuración o sin red, `MultiplayerSync` entra en fallback local con
 la multitud semilla de `../scripts/seedCrowd.js` (80 avatares) y la escena
 no se rompe. La `service_role` key solo se usa en servidor para sembrar:
 `node scripts/seedCrowd.js --insert --session=bellaqueo`.
+
+## Shaders premium (2026-12-21)
+- `scene/shaders/ledWallShader.js`: `theatre.ledWall.material = createLedWallMaterial('bellaqueo')`; en el loop `updateLedWall(mat, t, bpm)`; al cambiar sesión `setLedSession(mat, session)`.
+- `scene/shaders/lightBeamShader.js`: `createMovingBeam(new THREE.Vector3(-6,9.5,-8), session)` ×4, `updateBeams(beams, t)`, `setBeamSession(beams, session)`; reflejo `createFloorReflection(session)` + `updateFloorReflection(mesh, t)`; liberar con `disposeBeams([...beams, reflection])`.
+- TheatreGeometry premium: capiteles, molduras, escaleras laterales, balaustres instanciados, cubiteras con hielo y cordones de terciopelo en reservados; `theatre.ledWall` es el plano de pantalla.

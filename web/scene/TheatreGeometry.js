@@ -82,6 +82,9 @@ export class TheatreGeometry {
     const arch = new THREE.Mesh(new THREE.TorusGeometry(8.4, 0.32, 8, 40, Math.PI), MAT.gold);
     arch.position.set(0, 1.2, -13.6); g.add(arch);
     g.add(box(MAT.screen, 13, 5.4, 0.3, 0, 5.2, -14.2));
+    // Pantalla LED: plano listo para ledWallShader (sustituir material).
+    this.ledWall = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 5.1), MAT.screen);
+    this.ledWall.position.set(0, 5.2, -14.0); this.ledWall.name = 'ledWall'; g.add(this.ledWall);
     const sign = textSprite('JOY  ESLAVA', 12, 1.7); sign.position.set(0, 8.6, -13.8); g.add(sign);
     g.add(box(MAT.black, 5.4, 1.5, 2.2, 0, 1.85, -11.2));           // cabina
     g.add(box(MAT.gold, 5.6, 0.16, 2.4, 0, 2.66, -11.2));
@@ -117,6 +120,54 @@ export class TheatreGeometry {
       const bottle = new THREE.Mesh(bottleGeo, MAT.gold); bottle.position.set(0.25, 1.1, 0.1);
       grp.add(bottle); g.add(grp);
       this.reservadoSpots.push(new THREE.Vector3(x, 0, z - 1.6));
+    }
+
+    // --- Detalle premium: capiteles, molduras, escaleras, balaustres,
+    // cubiteras con botellas y cordones de terciopelo (geometrías compartidas).
+    const velvet = new THREE.MeshLambertMaterial({ color: 0x5a0f1e, emissive: 0x1a0208 });
+    const ice = new THREE.MeshLambertMaterial({ color: 0xb8c8d8, emissive: 0x111820, flatShading: true });
+    for (let i = 0; i < 16; i++) { // capiteles y basas de columnas
+      const a = (i / 16) * Math.PI * 2, x = Math.cos(a) * 20.4, z = Math.sin(a) * 13.6;
+      g.add(box(MAT.gold, 1.1, 0.35, 1.1, x, 9.9, z, -a));
+      g.add(box(MAT.gold, 1.1, 0.35, 1.1, x, 0.25, z, -a));
+    }
+    for (const side of [-1, 1]) {
+      // Escaleras laterales a palcos (8 peldaños con pasamanos dorado)
+      for (let i = 0; i < 8; i++)
+        g.add(box(MAT.stage, 2.2, 0.22, 0.9, side * 17.8, 0.35 + i * 0.4, 10.5 - i * 0.85));
+      const rail = cyl(MAT.gold, 0.05, 7.6, side * 16.8, 2.2, 7.4);
+      rail.rotation.x = 1.08; g.add(rail);
+      // Balaustres de barandilla de palcos, instanciados
+      const bal = new THREE.InstancedMesh(CYL, MAT.gold, 64);
+      const m4b = new THREE.Matrix4(); let bi = 0;
+      for (const level of [0, 1]) for (let i = 0; i < 32; i++) {
+        m4b.makeScale(0.09, 0.95, 0.09).setPosition(side * 16.9, 3.85 + level * 3.1, -9 + i * 0.58);
+        bal.setMatrixAt(bi++, m4b);
+      }
+      g.add(bal);
+      // Moldura corrida dorada bajo cada nivel de palco
+      g.add(box(MAT.gold, 0.3, 0.18, 19, side * 16.85, 3.05, 0));
+      g.add(box(MAT.gold, 0.3, 0.18, 19, side * 16.85, 6.15, 0));
+    }
+    // Cubiteras con hielo y botellas + cordón de terciopelo por reservado
+    const bucketGeo = new THREE.CylinderGeometry(0.32, 0.24, 0.42, 10);
+    const postGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.95, 8);
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.12 + (i / 8) * 0.76);
+      const x = Math.cos(a) * 16.5, z = 2 + Math.sin(a) * 10.5;
+      const bucket = new THREE.Mesh(bucketGeo, ice); bucket.position.set(x - 0.45, 1.03, z); g.add(bucket);
+      for (const dx of [-1.7, 1.7]) { // postes dorados del cordón
+        const post = new THREE.Mesh(postGeo, MAT.gold);
+        post.position.set(x + dx, 0.48, z - 1.9); g.add(post);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), MAT.gold);
+        knob.position.set(x + dx, 0.99, z - 1.9); g.add(knob);
+      }
+      // Cordón: curva catenaria aproximada con tubo
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(x - 1.7, 0.92, z - 1.9),
+        new THREE.Vector3(x, 0.55, z - 1.9),
+        new THREE.Vector3(x + 1.7, 0.92, z - 1.9));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.045, 6), velvet));
     }
     // Sitios de pista (rejilla con jitter determinista)
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
