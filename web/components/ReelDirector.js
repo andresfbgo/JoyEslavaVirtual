@@ -134,6 +134,7 @@ export class ReelDirector {
   async record(seconds = 10) {
     try {
       const canvas = this.renderer.domElement;
+      if (this.recorder?.state === 'recording') throw new Error('Ya se está grabando');
       if (!canvas?.captureStream || typeof MediaRecorder === 'undefined') throw new Error('Grabación no soportada en este navegador');
       this.lockCanvas(); this.startedAt = performance.now() / 1000;
       const stream = canvas.captureStream(60);
@@ -150,7 +151,7 @@ export class ReelDirector {
       this.recorder.start(250);
       await new Promise(r => setTimeout(r, seconds * 1000));
       this.recorder.stop();
-      const blob = await done;
+      const blob = await done; stream.getTracks().forEach(t => t.stop()); this.chunks = [];
       const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'joy-eslava-virtual-reel.' + ext;

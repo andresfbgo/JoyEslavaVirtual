@@ -142,7 +142,7 @@ export class StoryCardGenerator {
         await navigator.share({ files: [file], title: 'Joy Eslava Virtual', text: '@joyeslavareservas' });
         return 'shared';
       }
-      await this.download(data); return 'downloaded';
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000); return 'downloaded';
     } catch (error) {
       if (error?.name === 'AbortError') return 'downloaded';
       console.error('[StoryCardGenerator] share', error); throw error;

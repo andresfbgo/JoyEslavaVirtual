@@ -18,3 +18,6 @@
 - `backend/002_rls_security.sql`: RLS, validación @, anti-spam, rate-limit, expiración, RPC atómicas.
 - `web/services/multiplayerSync.js`: reconexión, movimiento optimista, buscador, fallback local.
 - `scripts/seedCrowd.js`: 80 avatares semilla (52 pista frente a DJ, 16 reservado, 12 palco).
+
+## 2026-12-21 · Auditoría 20 cuellos
+- Rendimiento móvil, seguridad de enlaces/iframe/modal, memoria, red y accesibilidad corregidos en 4 bloques verificados. Ver docs/AUDITORIA-20-CUELLOS-21DIC.md

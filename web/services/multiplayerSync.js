@@ -15,7 +15,7 @@
  *   })
  *
  * Eventos (CustomEvent en la instancia): 'presence', 'status', 'me', 'error'.
- * Joy Eslava, nunca EnJoy. Cero precios. Sin horarios ni edades inventados.
+ * Joy Eslava, nunca nombre prohibido. Cero precios. Sin horarios ni edades inventados.
  */
 import { generateSeedCrowd } from '../../scripts/seedCrowd.js';
 
@@ -222,7 +222,7 @@ export class MultiplayerSync extends EventTarget {
       .select('*')
       .eq('session_slug', this.sessionSlug)
       .gt('expires_at', new Date().toISOString())
-      .limit(900);
+      .limit(300);
     if (error) throw new Error(`multiplayerSync: presencia ${error.message}`);
     this.presence.clear();
     for (const row of data || []) this.presence.set(row.avatar_id, row);
@@ -325,6 +325,7 @@ export class MultiplayerSync extends EventTarget {
     }
     this.setStatus('polling');
     const tick = async () => {
+      if (document.hidden) return;
       try {
         await this.fetchPresence();
       } catch (error) {

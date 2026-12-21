@@ -158,7 +158,7 @@ export class AvatarEditor {
     try {
       while (this.avatarGroup.children.length) {
         const child = this.avatarGroup.children.pop();
-        child.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+        child.traverse((o) => { o.geometry?.dispose?.(); (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose?.()); });
       }
       const o = this.options;
       const lam = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
@@ -265,6 +265,7 @@ export class AvatarEditor {
   _loop(now) {
     try {
       this._raf = requestAnimationFrame(this._loop);
+      if (document.hidden) { this._last = now; return; }
       const dt = Math.min(0.05, (now - this._last) / 1000 || 0.016);
       this._last = now;
       const k = 1 - Math.exp(-dt * 7); // suavizado independiente de fps
@@ -290,7 +291,7 @@ export class AvatarEditor {
     try {
       cancelAnimationFrame(this._raf);
       removeEventListener('resize', this._resize);
-      this.scene?.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+      this.scene?.traverse((o) => { o.geometry?.dispose?.(); (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m?.dispose?.()); });
       this.renderer?.dispose();
       this.mount.innerHTML = '';
     } catch (err) { console.error('[AvatarEditor] dispose', err); }

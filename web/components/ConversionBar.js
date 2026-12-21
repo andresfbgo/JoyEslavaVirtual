@@ -10,6 +10,7 @@ export const DEFAULT_TICKET_LINKS = Object.freeze({
   'La Beata': FOURVENUES_BASE + 'AQ4E',
 });
 export const WHATSAPP_NUMBER = '34658275490';
+import { withAttribution, attributionRef } from '../services/attribution.js';
 
 export class ConversionBar {
   /**
@@ -23,6 +24,7 @@ export class ConversionBar {
     this.whatsapp = String(options.whatsapp || WHATSAPP_NUMBER).replace(/\D/g, '');
     this.session = options.session || 'BellaqueoLab';
     this.zone = options.zone || 'Pista';
+    this.attribution = options.attribution || {};
     this._render();
   }
 
@@ -77,7 +79,9 @@ export class ConversionBar {
     try {
       if (state.session) this.session = state.session;
       if (state.zone) this.zone = state.zone;
-      this.tickets.href = this.ticketLinks[this.session] || FOURVENUES_BASE;
+      if (state.attribution) this.attribution = state.attribution;
+      const raw = this.ticketLinks[this.session] || FOURVENUES_BASE;
+      this.tickets.href = /^https:\/\/site\.fourvenues\.com\//.test(raw) ? raw : FOURVENUES_BASE;
       this.tickets.setAttribute('aria-label', `Entradas anticipadas ${this.session} en Fourvenues`);
     } catch (error) { console.error('[ConversionBar] update', error); }
   }
@@ -88,7 +92,7 @@ export class ConversionBar {
    */
   whatsappUrl() {
     try {
-      const text = `Hola, quiero información de mesas en Joy Eslava para ${this.session}. Estaba mirando la zona: ${this.zone}.`;
+      const text = `Hola, quiero información de mesas en Joy Eslava para ${this.session}. Estaba mirando la zona: ${this.zone}. Ref: ${attributionRef(this.attribution)}.`;
       return `https://wa.me/${this.whatsapp}?text=${encodeURIComponent(text)}`;
     } catch (error) { console.error('[ConversionBar] whatsappUrl', error); return `https://wa.me/${this.whatsapp}`; }
   }
@@ -99,20 +103,20 @@ export class ConversionBar {
       this.modal.querySelector('.joy-modal__text').textContent =
         `${this.session} · ${this.zone}. Te atendemos por WhatsApp para mesas y reservados.`;
       this.modal.querySelector('.joy-modal__wa').href = this.whatsappUrl();
-      this.modal.hidden = false;
+      this.modal.hidden = false; document.body.style.overflow = 'hidden'; this._esc = e => { if (e.key === 'Escape') this.closeModal(); }; addEventListener('keydown', this._esc);
       this.modal.querySelector('.joy-modal__wa').focus();
     } catch (error) { console.error('[ConversionBar] openModal', error); }
   }
 
   /** @returns {void} */
   closeModal() {
-    try { this.modal.hidden = true; this.tables.focus(); }
+    try { this.modal.hidden = true; document.body.style.overflow = ''; removeEventListener('keydown', this._esc); this.tables.focus(); }
     catch (error) { console.error('[ConversionBar] closeModal', error); }
   }
 
   /** @returns {void} */
   destroy() {
-    try { this.modal.remove(); this.container.innerHTML = ''; }
+    try { document.body.style.overflow = ''; removeEventListener('keydown', this._esc); this.modal.remove(); this.container.innerHTML = ''; }
     catch (error) { console.error('[ConversionBar] destroy', error); }
   }
 }

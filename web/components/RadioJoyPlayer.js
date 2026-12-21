@@ -33,7 +33,7 @@ export class RadioJoyPlayer {
     this.container = container;
     this.tracks = options.tracks || RADIO_JOY_TRACKS;
     this.session = options.session || 'BellaqueoLab';
-    this.open = false;
+    this.open = false; this._abort = new AbortController();
     this._render();
   }
 
@@ -53,7 +53,7 @@ export class RadioJoyPlayer {
       this.body.append(this.list, this.frameWrap);
       this.root.append(this.toggle, this.body);
       this.container.appendChild(this.root);
-      this.toggle.addEventListener('click', () => this.setOpen(!this.open));
+      this.toggle.addEventListener('click', () => this.setOpen(!this.open), { signal: this._abort.signal });
       this.setSession(this.session);
     } catch (error) { console.error('[RadioJoyPlayer] render', error); throw error; }
   }
@@ -91,7 +91,7 @@ export class RadioJoyPlayer {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'joy-radio__track';
         b.textContent = `${track.title} — ${track.artist}`;
-        b.addEventListener('click', () => this.play(track));
+        b.addEventListener('click', () => this.play(track), { signal: this._abort.signal });
         this.list.appendChild(b);
       }
     } catch (error) { console.error('[RadioJoyPlayer] setSession', error); }
@@ -112,14 +112,14 @@ export class RadioJoyPlayer {
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       // iOS/IG WebView: el embed solo suena tras toque del usuario; nunca autoplay al cargar.
       iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-      iframe.title = `${track.title} — ${track.artist} en Spotify`;
+      iframe.sandbox = 'allow-scripts allow-same-origin allow-popups'; iframe.title = `${track.title} — ${track.artist} en Spotify`;
       this.frameWrap.replaceChildren(iframe);
     } catch (error) { console.error('[RadioJoyPlayer] play', error); }
   }
 
   /** @returns {void} */
   destroy() {
-    try { this.frameWrap?.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; f.remove(); }); this.container.innerHTML = ''; }
+    try { this._abort.abort(); this.frameWrap?.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; f.remove(); }); this.container.innerHTML = ''; }
     catch (error) { console.error('[RadioJoyPlayer] destroy', error); }
   }
 }

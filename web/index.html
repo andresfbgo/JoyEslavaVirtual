@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joy Eslava Virtual</title>
+<meta name="description" content="Entra con tu Instagram, crea tu avatar y elige tu sitio en Joy Eslava Virtual.">
+<meta name="theme-color" content="#07060a"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website"><meta property="og:title" content="Joy Eslava Virtual">
+<meta property="og:description" content="Tu avatar, tu @ y tu sitio en la sala.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://joyeslavavirtual.example/"><meta property="og:site_name" content="Joy Eslava Virtual">
+<meta property="og:image" content="https://joyeslavavirtual.example/assets/og-cover.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:title" content="Joy Eslava Virtual"><meta name="twitter:description" content="Tu @ en la pista, tu avatar y tu sitio en Joy Eslava.">
+<meta name="twitter:image" content="https://joyeslavavirtual.example/assets/og-cover.svg">
+<link rel="canonical" href="https://joyeslavavirtual.example/"><link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="stylesheet" href="./css/viralidad.css"><link rel="stylesheet" href="./css/app.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="joy-loading" role="status" aria-live="polite"><div class="joy-loading__card"><strong>JOY ESLAVA</strong><span>VIRTUAL</span><div class="joy-loading__bar"><i id="joy-loading-fill"></i></div><small id="joy-loading-text">Abriendo la sala… 0%</small></div></div>
+<header class="top"><h1>JOY ESLAVA</h1><p>Virtual · C/ Arenal 11</p></header>
+<main>
+<canvas id="joy3d" aria-label="Sala virtual Joy Eslava"></canvas>
+<section class="panel" aria-label="Tu avatar">
+<label>Tu Instagram <input id="handle" data-testid="handle" placeholder="@tu.usuario" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" inputmode="text" enterkeyhint="go"></label>
+<div class="grid">
+<label>Piel <select id="skin" data-testid="skin"></select></label>
+<label>Pelo <select id="hair" data-testid="hair"></select></label>
+<label>Outfit <select id="outfit" data-testid="outfit"></select></label>
+<label>Gafas <select id="glasses" data-testid="glasses"><option value="">Sin gafas</option></select></label>
+</div>
+<fieldset><legend>Tu sitio</legend>
+<label><input type="radio" name="zone" value="pista" checked> Pista</label>
+<label><input type="radio" name="zone" value="reservado"> Reservado</label>
+<label><input type="radio" name="zone" value="palco"> Palco</label></fieldset>
+<button id="enter" data-testid="enter" type="button">Entrar en la sala</button>
+<p id="status" data-testid="status" role="status">Elige tu sitio y entra.</p>
+<div class="search"><input id="search" data-testid="search" placeholder="Buscar @usuario" aria-label="Buscar usuario" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" enterkeyhint="search"><button id="searchBtn" data-testid="search-btn" type="button">Buscar</button></div>
+</section>
+<nav class="sessions" aria-label="Sesiones">
+<button type="button" data-session="cocoteo" data-name="Cocoteo FM">Cocoteo FM</button>
+<button type="button" data-session="bellaqueo" data-name="BellaqueoLab">BellaqueoLab</button>
+<button type="button" data-session="latido" data-name="Latido Latino">Latido Latino</button>
+<button type="button" data-session="beata" data-name="La Beata">La Beata</button></nav>
+<div id="radio"></div><div id="conversion"></div>
+</main>
+<script type="module" src="./main.js"></script>
+</body></html>
