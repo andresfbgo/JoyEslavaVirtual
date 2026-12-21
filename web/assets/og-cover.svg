@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#07060a"/>
+<rect x="34" y="34" width="1132" height="562" fill="none" stroke="#c9a24b" stroke-width="3"/>
+<ellipse cx="600" cy="390" rx="390" ry="150" fill="none" stroke="#c9a24b" stroke-width="5" opacity=".75"/>
+<ellipse cx="600" cy="390" rx="255" ry="92" fill="#171106" stroke="#8f6f2d" stroke-width="3"/>
+<g fill="#f3e9d2"><circle cx="430" cy="390" r="17"/><circle cx="540" cy="430" r="17"/><circle cx="660" cy="430" r="17"/><circle cx="770" cy="390" r="17"/><circle cx="600" cy="355" r="20" fill="#c9a24b"/></g>
+<text x="600" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="82" letter-spacing="18" fill="#c9a24b">JOY ESLAVA</text>
+<text x="600" y="215" text-anchor="middle" font-family="Georgia,serif" font-size="42" letter-spacing="12" fill="#f3e9d2">VIRTUAL</text>
+<text x="600" y="548" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" fill="#d8c9a3">Tu @ en la pista · C/ Arenal 11 · Madrid</text>
+</svg>
